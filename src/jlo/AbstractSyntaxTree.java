@@ -1,5 +1,5 @@
-package src.jlo;
+package jlo;
 
-public class AbstractSyntaxTree {
-    
+final class AbstractSyntaxTree {
+    private  AbstractSyntaxTree() {};
 }

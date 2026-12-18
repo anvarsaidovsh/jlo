@@ -84,9 +84,9 @@ so you know when to move on. The programs in [examples/](examples/) are your tes
 
 ### 1. Set up
 
-- [ ] Fix the package line in `src/jlo/AbstractSyntaxTree.java`: it must match the folder the file is in.
-- [ ] Get a `Main` class in package `jlo` that reads a file path from the command line and prints the file's text.
-- [ ] Make it print a clear message, not a stack trace, when the file does not exist.
+- [x] Fix the package line in `src/jlo/AbstractSyntaxTree.java`: it must match the folder the file is in.
+- [x] Get a `Main` class in package `jlo` that reads a file path from the command line and prints the file's text.
+- [x] Make it print a clear message, not a stack trace, when the file does not exist.
 
 **Done when** `java -cp out jlo.Main examples/hello.jlo` prints the program back to you.
 
