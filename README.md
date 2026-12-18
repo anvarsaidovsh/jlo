@@ -77,30 +77,122 @@ Only integer division by zero and runaway recursion are caught when the program 
 Float division by zero gives `Infinity`, as in Java, and `int` arithmetic wraps around on
 overflow, also as in Java.
 
-## How it works
+## To-do
 
-| Stage | File | What it does |
-|---|---|---|
-| Lexing | [Lexer.java](src/jlo/Lexer.java) | text to tokens |
-| Parsing | [Parser.java](src/jlo/Parser.java) | tokens to a syntax tree ([Ast.java](src/jlo/Ast.java)); the grammar is in the class comment |
-| Type checking and code generation | [JavaGenerator.java](src/jlo/JavaGenerator.java) | checks names and types, then writes Java |
-| Types | [Type.java](src/jlo/Type.java) | the four types, their Java names, and which may stand in for which |
-| Command line | [Main.java](src/jlo/Main.java) | reads files, prints errors, runs programs |
+Work through these in order: each step builds on the one before. Every step has a **Done when**
+so you know when to move on. The programs in [examples/](examples/) are your test cases.
 
-Each Jlo type becomes a Java type (`int`, `double`, `boolean`, `String`), and most of the code
-carries over directly: `fib(n - 1) + fib(n - 2)` becomes `f_fib(v_n - 1) + f_fib(v_n - 2)`.
-String `==` becomes `.equals(...)`, because Java's `==` on strings compares objects, not text.
-Names get a prefix (`f_` functions, `g_` top-level variables, `v_` locals) so a Jlo variable
-called `class` or `new` still compiles.
+### 1. Set up
 
-Since every type error is caught first, the generated Java always compiles. The generator also
-follows Java's rule against code that can never run: it checks such code for errors but leaves
-it out of the output.
+- [ ] Fix the package line in `src/jlo/AbstractSyntaxTree.java`: it must match the folder the file is in.
+- [ ] Get a `Main` class in package `jlo` that reads a file path from the command line and prints the file's text.
+- [ ] Make it print a clear message, not a stack trace, when the file does not exist.
 
-## Ideas for next steps
+**Done when** `java -cp out jlo.Main examples/hello.jlo` prints the program back to you.
 
-- `break` and `continue`
-- arrays: `let xs: [int] = [1, 2, 3]; print xs[0];`
-- built-in functions such as `len`, `input`, `toInt`
-- line numbers in runtime errors
-- type inference for function return types
+### 2. Tokens
+
+- [ ] List every kind of token Jlo has: punctuation (`( ) { } , ; :`), operators (watch the two-character ones: `== != <= >=`), keywords, names, numbers, strings, and end of file.
+- [ ] Decide what one token holds. You will want its kind, its text, and where it starts (line and column) for error messages.
+
+**Done when** you have a token type you can create and print.
+
+### 3. Lexer (text to tokens)
+
+- [ ] Walk the source one character at a time and produce a list of tokens.
+- [ ] Skip spaces, newlines and `//` comments.
+- [ ] Tell keywords (`let`, `fn`, `if`, ...) apart from ordinary names.
+- [ ] Numbers: `12` is an `int`, `12.5` is a `float`. Reject an `int` that is too big for Java's `int`.
+- [ ] Strings: handle the escapes `\n`, `\t`, `\"`, `\\`, and report a string with no closing quote.
+- [ ] Keep track of line and column as you go.
+- [ ] Report an unexpected character with its line and column, as in `prog.jlo:2:5: error: ...`.
+
+**Done when** every example file turns into a sensible token list (print it to check), and
+`let x = @;` gives an error pointing at the `@`.
+
+### 4. Syntax tree
+
+- [ ] In `AbstractSyntaxTree.java`, design one type per kind of **statement**: `let`, assignment, `print`, `if` (with an optional `else` or `else if`), `while`, `return`, block, and a function call used as a statement.
+- [ ] Design one type per kind of **expression**: literal, variable, unary (`-x`, `!x`), binary (`a + b`), logical (`and`, `or`), and call.
+- [ ] Design a function declaration (name, parameters with types, return type, body) and a program (functions plus top-level statements).
+- [ ] Keep a token in the nodes you will want to point at in error messages.
+- [ ] Hint: Java's `record` and `sealed interface` suit this well.
+
+**Done when** you could write out by hand, as Java objects, the tree for `let x = 1 + 2 * 3;`.
+
+### 5. Parser (tokens to tree)
+
+- [ ] Write down the grammar first, in a comment: one rule per statement and expression kind.
+- [ ] Parse statements, then expressions, with one method per precedence level, loosest first: `or`, `and`, `== !=`, `< <= > >=`, `+ -`, `* / %`, unary, call, then literals, names and `( )`.
+- [ ] Parse type annotations: `let x: int`, `fn f(a: int): int`.
+- [ ] Reject `let x;` with no type and no value, and `fn` anywhere but the top level.
+- [ ] Give helpful errors: say what you expected and what you found, as in `expected ';' after the expression, found 'print'`.
+
+**Done when** all five examples parse, `1 + 2 * 3` groups as `1 + (2 * 3)`, `10 - 3 - 2` groups
+as `(10 - 3) - 2`, and a missing `;` is reported on the right line.
+
+### 6. Types
+
+- [ ] Model the types `int`, `float`, `bool`, `string`, plus "no value" for functions without a return type.
+- [ ] For each type, know its Java name (`int`, `double`, `boolean`, `String`) and its default value.
+- [ ] Write the rule for "can a value of type A go where type B is expected?". Remember that an `int` widens to a `float`.
+
+**Done when** you can ask any pair of types that question and get the answers listed under Type rules above.
+
+### 7. Names and scopes
+
+- [ ] Collect all function names first, so a function can be called before its declaration.
+- [ ] Track variables in nested scopes (a stack of maps works) so blocks can shadow outer names.
+- [ ] Report an unknown variable, an unknown function, the wrong number of arguments, and a name declared twice in the same scope.
+- [ ] Decide how top-level variables are seen from inside functions.
+
+**Done when** [examples/scopes.jlo](examples/scopes.jlo) passes, and `print y;` reports `unknown variable 'y'`.
+
+### 8. Type checker
+
+- [ ] Work out the type of every expression, bottom up: `1 + 2.5` is a `float`, `"a" + 1` is a `string`, `1 < 2` is a `bool`.
+- [ ] Reject the wrong operand types: `true + 1`, `"a" < "b"`, `1 == "1"`, `1 and true`.
+- [ ] `if` and `while` conditions must be `bool`.
+- [ ] Check assignments, arguments and `let x: type = value` against the declared types.
+- [ ] Check `return`: a value in a function that has a return type, none in one that doesn't, and none outside a function.
+- [ ] Hard one: a function with a return type must return on **every** path. Work out which statements "always return". Think about `if` with and without `else`, and about `while true`.
+- [ ] Only a function call can stand alone as a statement.
+
+**Done when** every error message in the Type rules section above can be produced, and all the examples pass.
+
+### 9. Java generator
+
+- [ ] Write a Java class: one static method per function, top-level variables as static fields, and the top-level statements in `main`.
+- [ ] Rename things so a Jlo name can never clash with a Java keyword (try a variable called `class`).
+- [ ] Java forbids an inner block redeclaring a local variable's name, but Jlo allows it. Give such variables different Java names.
+- [ ] Add parentheses where precedence needs them, so `a - (b - c)` stays correct.
+- [ ] Strings: Jlo `==` compares text, but Java `==` doesn't for strings. Translate it so it does.
+- [ ] javac rejects code it can prove never runs (for example after a `return`). Make sure you never emit any.
+- [ ] Turn integer division by zero and stack overflow into a short `runtime error:` message instead of a stack trace.
+
+**Done when** for every example, the Java you generate compiles with `javac` with no errors, and prints
+the right output.
+
+### 10. Command line
+
+- [ ] `jlo.Main file.jlo` prints the generated Java.
+- [ ] `jlo.Main file.jlo -o Out.java` writes it to a file. The class name must match the file name.
+- [ ] `jlo.Main run file.jlo` transpiles, compiles and runs in one step. Look at `javax.tools.ToolProvider`.
+- [ ] Print usage help for anything else.
+
+**Done when** every command under Build and run above works.
+
+### 11. Testing
+
+- [ ] For each example, save the expected output, and write a small script or test that checks it.
+- [ ] Add one small `.jlo` file for each error message, and check that the message is right.
+
+**Done when** one command tells you whether everything still works.
+
+### Stretch goals
+
+- [ ] `break` and `continue` (careful: they change which code javac thinks is reachable)
+- [ ] Arrays: `let xs: [int] = [1, 2, 3]; print xs[0];`
+- [ ] Built-in functions: `len`, `input`, `toInt`
+- [ ] Line numbers in runtime errors
+- [ ] Work out a function's return type from its `return` statements
