@@ -1,0 +1,19 @@
+// Shadowing, default values, and short-circuit logic.
+let x = "outer";
+{
+    let x = 2;          // an inner block may reuse a name, even with another type
+    {
+        let x = true;
+        print x;
+    }
+    print x;
+}
+print x;
+
+let count: int;         // no value given, so it starts at 0
+let label: string;      // starts as ""
+print count;
+print "[" + label + "]";
+
+let zero = 0;
+print 1 < 2 or 1 / zero == 0;   // "or" stops after a true left side, so no division by zero

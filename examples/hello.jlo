@@ -1,0 +1,3 @@
+// The smallest Jlo program.
+let name = "world";
+print "Hello, " + name + "!";
