@@ -1,16 +1,28 @@
 package jlo;
 
 enum TokenType {
-  LEFT_PAREN, RIGHT_PAREN, LEFT_BRACE, RIGHT_BRACE,
-  COMMA, DOT, MINUS, PLUS, SEMICOLON, SLASH, STAR,
+  // Single-character symbols
+  LEFT_PAREN, RIGHT_PAREN,     // ( )
+  LEFT_BRACE, RIGHT_BRACE,     // { }
+  COMMA, SEMICOLON, COLON,     // , ; :
+  PLUS, MINUS, STAR, SLASH, PERCENT, // + - * / %
 
-  BANG, BANG_EQUAL,
-  EQUAL, EQUAL_EQUAL,
-  GREATER, GREATER_EQUAL,
-  LESS, LESS_EQUAL,
+  // One- or two-character symbols
+  BANG, BANG_EQUAL,            // ! !=
+  EQUAL, EQUAL_EQUAL,          // = ==
+  LESS, LESS_EQUAL,            // < <=
+  GREATER, GREATER_EQUAL,      // > >=
 
-  IDENTIFIER, STRING, NUMBER,
+  // Literals
+  IDENTIFIER,                  // x, fib, int (type names are checked by the parser)
+  INT_LITERAL,                 // 42
+  FLOAT_LITERAL,               // 2.5
+  STRING_LITERAL,              // "hi\n"
 
-  AND, CLASS, ELSE, FALSE, FUN, FOR, IF, NIL, OR,
-  PRINT, RETURN, SUPER, THIS, TRUE, VAR, WHILE,
+  // Keywords
+  VAR, FN, IF, ELSE, WHILE, RETURN, PRINT,
+  TRUE, FALSE, AND, OR,
+
+  // End of input
+  EOF
 }

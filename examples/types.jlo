@@ -1,14 +1,14 @@
 // The four types, and how they mix.
-let n: int = 7;
-let half: float = 0.5;
-let ok: bool = n > 5;
-let name: string = "Jlo";
+var n: int = 7;
+var half: float = 0.5;
+var ok: bool = n > 5;
+var name: string = "Jlo";
 
 print n / 2;            // int / int is an int: 3
 print n * half;         // an int and a float give a float: 3.5
 print n % 4;            // 3
 
-let total: float = 10;  // an int can go where a float is expected
+var total: float = 10;  // an int can go where a float is expected
 print total;            // 10.0
 
 print name == "Jlo";    // strings compare by their text
@@ -21,7 +21,7 @@ print average(3, 4);    // 3.5
 
 // A function must return on every path, but an endless loop that returns is fine.
 fn firstSquareOver(limit: int): int {
-    let i = 1;
+    var i = 1;
     while true {
         if i * i > limit {
             return i * i;

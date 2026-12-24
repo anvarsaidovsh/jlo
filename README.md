@@ -12,7 +12,7 @@ fn fib(n: int): int {
     return fib(n - 1) + fib(n - 2);
 }
 
-let i = 0;
+var i = 0;
 while i <= 10 {
     print "fib(" + i + ") = " + fib(i);
     i = i + 1;
@@ -42,7 +42,7 @@ javac -d out (Get-ChildItem src\jlo\*.java).FullName
 
 | Feature | Example |
 |---|---|
-| Variables | `let x: int = 10;`  `let x = 10;` (type taken from the value)  `let y: string;` (starts as `""`)  `x = x + 1;` |
+| Variables | `var x: int = 10;`  `var x = 10;` (type taken from the value)  `var y: string;` (starts as `""`)  `x = x + 1;` |
 | Types | `int` (`3`), `float` (`2.5`), `bool` (`true`, `false`), `string` (`"hi\n"`) |
 | Arithmetic | `+ - * / %` on numbers; `+` joins text if either side is a string |
 | Comparison | `< <= > >=` on numbers; `== !=` on two values of the same type |
@@ -55,7 +55,7 @@ javac -d out (Get-ChildItem src\jlo\*.java).FullName
 ### Type rules
 
 - Every variable and parameter has one type for its whole life.
-- An `int` can be used where a `float` is expected (`let f: float = 1;`), but not the other way.
+- An `int` can be used where a `float` is expected (`var f: float = 1;`), but not the other way.
 - `int` with `int` gives an `int`, so `7 / 2` is `3`. Use `7.0 / 2` for `3.5`.
 - A variable declared without a value starts at `0`, `0.0`, `false` or `""`. There is no `nil`.
 - A function with a return type must `return` a value on every path. A `while true` loop
@@ -101,31 +101,31 @@ so you know when to move on. The programs in [examples/](examples/) are your tes
 
 - [ ] Walk the source one character at a time and produce a list of tokens.
 - [ ] Skip spaces, newlines and `//` comments.
-- [ ] Tell keywords (`let`, `fn`, `if`, ...) apart from ordinary names.
+- [ ] Tell keywords (`var`, `fn`, `if`, ...) apart from ordinary names.
 - [ ] Numbers: `12` is an `int`, `12.5` is a `float`. Reject an `int` that is too big for Java's `int`.
 - [ ] Strings: handle the escapes `\n`, `\t`, `\"`, `\\`, and report a string with no closing quote.
 - [ ] Keep track of line and column as you go.
 - [ ] Report an unexpected character with its line and column, as in `prog.jlo:2:5: error: ...`.
 
 **Done when** every example file turns into a sensible token list (print it to check), and
-`let x = @;` gives an error pointing at the `@`.
+`var x = @;` gives an error pointing at the `@`.
 
 ### 4. Syntax tree
 
-- [ ] In `AbstractSyntaxTree.java`, design one type per kind of **statement**: `let`, assignment, `print`, `if` (with an optional `else` or `else if`), `while`, `return`, block, and a function call used as a statement.
+- [ ] In `AbstractSyntaxTree.java`, design one type per kind of **statement**: `var`, assignment, `print`, `if` (with an optional `else` or `else if`), `while`, `return`, block, and a function call used as a statement.
 - [ ] Design one type per kind of **expression**: literal, variable, unary (`-x`, `!x`), binary (`a + b`), logical (`and`, `or`), and call.
 - [ ] Design a function declaration (name, parameters with types, return type, body) and a program (functions plus top-level statements).
 - [ ] Keep a token in the nodes you will want to point at in error messages.
 - [ ] Hint: Java's `record` and `sealed interface` suit this well.
 
-**Done when** you could write out by hand, as Java objects, the tree for `let x = 1 + 2 * 3;`.
+**Done when** you could write out by hand, as Java objects, the tree for `var x = 1 + 2 * 3;`.
 
 ### 5. Parser (tokens to tree)
 
 - [ ] Write down the grammar first, in a comment: one rule per statement and expression kind.
 - [ ] Parse statements, then expressions, with one method per precedence level, loosest first: `or`, `and`, `== !=`, `< <= > >=`, `+ -`, `* / %`, unary, call, then literals, names and `( )`.
-- [ ] Parse type annotations: `let x: int`, `fn f(a: int): int`.
-- [ ] Reject `let x;` with no type and no value, and `fn` anywhere but the top level.
+- [ ] Parse type annotations: `var x: int`, `fn f(a: int): int`.
+- [ ] Reject `var x;` with no type and no value, and `fn` anywhere but the top level.
 - [ ] Give helpful errors: say what you expected and what you found, as in `expected ';' after the expression, found 'print'`.
 
 **Done when** all five examples parse, `1 + 2 * 3` groups as `1 + (2 * 3)`, `10 - 3 - 2` groups
@@ -153,7 +153,7 @@ as `(10 - 3) - 2`, and a missing `;` is reported on the right line.
 - [ ] Work out the type of every expression, bottom up: `1 + 2.5` is a `float`, `"a" + 1` is a `string`, `1 < 2` is a `bool`.
 - [ ] Reject the wrong operand types: `true + 1`, `"a" < "b"`, `1 == "1"`, `1 and true`.
 - [ ] `if` and `while` conditions must be `bool`.
-- [ ] Check assignments, arguments and `let x: type = value` against the declared types.
+- [ ] Check assignments, arguments and `var x: type = value` against the declared types.
 - [ ] Check `return`: a value in a function that has a return type, none in one that doesn't, and none outside a function.
 - [ ] Hard one: a function with a return type must return on **every** path. Work out which statements "always return". Think about `if` with and without `else`, and about `while true`.
 - [ ] Only a function call can stand alone as a statement.
@@ -192,7 +192,7 @@ the right output.
 ### Stretch goals
 
 - [ ] `break` and `continue` (careful: they change which code javac thinks is reachable)
-- [ ] Arrays: `let xs: [int] = [1, 2, 3]; print xs[0];`
+- [ ] Arrays: `var xs: [int] = [1, 2, 3]; print xs[0];`
 - [ ] Built-in functions: `len`, `input`, `toInt`
 - [ ] Line numbers in runtime errors
 - [ ] Work out a function's return type from its `return` statements

@@ -1,5 +1,5 @@
 // else-if chains, %, and a function that reads a top-level variable.
-let limit = 15;
+var limit = 15;
 
 fn fizzbuzz(n: int): string {
     if n % 15 == 0 {
@@ -15,7 +15,7 @@ fn fizzbuzz(n: int): string {
 
 // No return type: this function returns nothing.
 fn countTo() {
-    let i = 1;
+    var i = 1;
     while i <= limit {
         print fizzbuzz(i);
         i = i + 1;
